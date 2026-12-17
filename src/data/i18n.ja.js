@@ -1,5 +1,5 @@
 /**
- * Japanese (日本語) localization dictionary for GuanXue 3D Acupoint & Meridian Atlas.
+ * Japanese (日本語) localization dictionary. Not used by the Vietnamese app shell.
  *
  * - Meridian, region, and acupoint names follow the standard Japanese acupuncture
  *   (鍼灸) kanji forms; international letter/number codes (LI4, ST36, …) are unchanged.
@@ -41,7 +41,6 @@ export const regionNamesJa = {
 
 /** Core UI vocabulary (site chrome, filters, therapy/tour controls). */
 export const uiTermsJa = {
-  观穴: '観穴',
   寻经探穴: '経絡をたどり、経穴を探す',
   重置: 'リセット',
   全目录: '全カタログ',

@@ -1,5 +1,5 @@
 /**
- * Core data SDK for GuanXue 3D Acupoint & Meridian Atlas.
+ * Core data SDK for Kinh Lạc Việt Visualize.
  * Zero Three.js or DOM runtime dependency — safe for Node.js, bundlers, and browsers.
  */
 import { channels, catalog } from './catalog.js';
@@ -14,6 +14,8 @@ import {
   channelLocatingNotesJa,
   localizeAcupointJa,
 } from './i18n.ja.js';
+import { uiTermsVi, regionOptions, channelMetaVi } from './i18n.vi.js';
+import { viPointName, viText } from './vi-terms.js';
 import { associations } from '../scene/effects.js';
 
 export {
@@ -32,6 +34,9 @@ export {
   cunReferenceJa,
   channelLocatingNotesJa,
   localizeAcupointJa,
+  uiTermsVi,
+  regionOptions,
+  channelMetaVi,
 };
 
 export const channelColors = Object.freeze({
@@ -375,13 +380,17 @@ export function getAcupoint(codeOrQuery) {
  */
 export function matchAcupointRank(p, normQ) {
   if (!normQ) return 2;
-  const aliases = (p.code === 'GV26' ? '人中' : '') + (p.code === 'GB39' ? '绝骨' : '');
-  const primary = normalizeSearchText(p.name + p.code + p.pinyin + p.meridian + aliases);
+  const aliases = (p.code === 'GV26' ? '人中 nhan trung' : '') + (p.code === 'GB39' ? '绝骨 tuyet cot' : '');
+  const primary = normalizeSearchText(p.name + p.code + p.pinyin + p.meridian + aliases + viPointName(p.code));
   if (primary.includes(normQ)) return 2;
 
   const targetText = p.association ? p.association.targets.map((t) => t[0]).join('') + p.association.note : '';
   const extended = normalizeSearchText(
-    (p.locating ? p.locating.posture : '') + (symptomKeywords[p.code] || '') + targetText + (p.specialTag || '')
+    (p.locating ? p.locating.posture : '') +
+      (symptomKeywords[p.code] || '') +
+      viText(symptomKeywords[p.code] || '') +
+      targetText +
+      (p.specialTag || '')
   );
   return extended.includes(normQ) ? 1 : 0;
 }

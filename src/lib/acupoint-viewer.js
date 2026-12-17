@@ -238,27 +238,27 @@ export class Acupoint3DAtlasElement extends BaseHTMLElement {
             <div class="pin-loc-head">
               <span id="pinLocPoint" class="pin-loc-point"></span>
               <span id="pinLocPosture" class="pin-loc-posture"></span>
-              <button id="cardReplayGuide" class="pin-loc-replay" type="button" title="重演 3D 骨度寻穴">↺</button>
+              <button id="cardReplayGuide" class="pin-loc-replay" type="button" title="Xem lại thước">↺</button>
             </div>
             <div id="pinLocFormula" class="pin-loc-formula"></div>
             <div class="pin-loc-actions">
-              <button class="pin-act-btn" data-therapy="needle" type="button">🪡 施针</button>
-              <button class="pin-act-btn" data-therapy="moxa" type="button">🔥 悬灸</button>
-              <button class="pin-act-btn" data-therapy="press" type="button">👍 按揉</button>
+              <button class="pin-act-btn" data-therapy="needle" type="button">🪡 Kim</button>
+              <button class="pin-act-btn" data-therapy="moxa" type="button">🔥 Cứu</button>
+              <button class="pin-act-btn" data-therapy="press" type="button">👍 Ấn</button>
             </div>
           </div>
           <div id="hoverTip" class="hover-tip" hidden></div>
           <div id="hudBar" class="hud-bar">
-            <div class="hud-group" role="group" aria-label="材质">
-              <button class="hud-btn" data-mat="jade" type="button">青玉</button>
-              <button class="hud-btn" data-mat="bronze" type="button">铜人</button>
-              <button class="hud-btn" data-mat="xray" type="button">透影</button>
-              <button class="hud-btn" data-mat="ivory" type="button">素雕</button>
+            <div class="hud-group" role="group" aria-label="Chất liệu">
+              <button class="hud-btn" data-mat="jade" type="button">Ngọc</button>
+              <button class="hud-btn" data-mat="bronze" type="button">Đồng</button>
+              <button class="hud-btn" data-mat="xray" type="button">X-quang</button>
+              <button class="hud-btn" data-mat="ivory" type="button">Ngà</button>
             </div>
-            <div class="hud-group" role="group" aria-label="视角">
-              <button class="hud-btn" data-view="front" type="button">正面</button>
-              <button class="hud-btn" data-view="back" type="button">背面</button>
-              <button class="hud-btn" data-action="focus" type="button">聚焦</button>
+            <div class="hud-group" role="group" aria-label="Góc nhìn">
+              <button class="hud-btn" data-view="front" type="button">Trước</button>
+              <button class="hud-btn" data-view="back" type="button">Sau</button>
+              <button class="hud-btn" data-action="focus" type="button">Lấy nét</button>
             </div>
           </div>
         </div>

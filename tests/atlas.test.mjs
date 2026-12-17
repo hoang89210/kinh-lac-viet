@@ -405,6 +405,88 @@ test('Japanese (ja) localization dictionary covers every meridian, region, and a
   assert.equal(uiTermsJa['十四经脉'], '十四経絡');
 });
 
+test('Vietnamese chrome dictionary covers the site shell', async () => {
+  const { uiTermsVi, channelMetaVi, regionOptions } = await import('../src/data/i18n.vi.js');
+  assert.equal(uiTermsVi.product, 'Kinh Lạc Việt Visualize');
+  assert.match(uiTermsVi.disclaimer, /không dùng để chẩn đoán/i);
+  assert.equal(Object.keys(channelMetaVi).length, 15);
+  assert.equal(channelMetaVi['手阳明大肠经'].name, 'Thủ Dương Minh Đại Trường');
+  assert.equal(regionOptions[0].id, '全部');
+  assert.equal(regionOptions[0].label, 'Tất cả');
+  const { acupointNamesVi, viText, hasCjk } = await import('../src/data/vi-terms.js');
+  assert.equal(acupointNamesVi.LU1, 'Trung Phủ');
+  assert.equal(acupointNamesVi.LU8, 'Kinh Cừ');
+  assert.equal(acupointNamesVi.LI4, 'Hợp Cốc');
+  assert.equal(hasCjk(viText('正坐或仰卧')), false);
+  assert.equal(hasCjk(viText('肩部')), false);
+  const { studyNotesVi } = await import('../src/data/notes-vi.js');
+  const priority = ['LI4', 'ST36', 'CV4', 'GV20', 'PC6', 'LR3', 'SP6', 'GB20', 'GV14', 'GV4', 'CV8', 'CV12'];
+  assert.ok(Object.keys(studyNotesVi).length >= 70);
+  const { pointLinksVi } = await import('../src/data/point-links-vi.js');
+  assert.deepEqual(pointLinksVi.LI4.confuse, ['LI3', 'LI5']);
+  assert.ok(pointLinksVi.LI4.pair.includes('LR3'));
+  for (const code of Object.keys(studyNotesVi)) {
+    assert.ok(pointLinksVi[code]?.confuse?.length && pointLinksVi[code]?.pair?.length, code);
+  }
+  for (const code of priority) {
+    const note = studyNotesVi[code];
+    assert.ok(note?.locate && note.fn && note.indication, code);
+    assert.equal(hasCjk(note.locate + note.fn + note.indication + (note.caution || '')), false, code);
+  }
+  assert.match(fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8'), /id="studyCard"/);
+  assert.match(fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8'), /class="mobile-nav"/);
+  for (const point of catalog) {
+    assert.ok(acupointNamesVi[point.code], `missing Hán Việt name for ${point.code}`);
+    assert.equal(hasCjk(acupointNamesVi[point.code]), false, point.code);
+  }
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assert.match(html, /lang="vi"/);
+  assert.match(html, /Kinh Lạc Việt Visualize/);
+  assert.equal(html.includes('google-adsense-account'), false);
+  assert.equal(html.includes('stats.hicuc.com'), false);
+});
+
+test('daily lesson is five modeled points and stays fixed for a calendar day', async () => {
+  const { buildDailyLesson, buildConfuseDeck, dateKey } = await import('../src/data/daily-lesson.js');
+  const { studyNotesVi } = await import('../src/data/notes-vi.js');
+  const { pointLinksVi } = await import('../src/data/point-links-vi.js');
+  const points = Object.keys(studyNotesVi)
+    .map((code) => getAcupoint(code))
+    .filter(Boolean)
+    .map((point) => ({
+      code: point.code,
+      meridian: point.meridian,
+      order: point.order,
+      modeled: point.modeled,
+    }));
+  const day = new Date('2026-12-17T09:00:00');
+  const first = buildDailyLesson(points, day);
+  const second = buildDailyLesson(points, new Date('2026-12-17T21:00:00'));
+  assert.equal(first.length, 5);
+  assert.deepEqual(first, second);
+  assert.equal(new Set(first).size, 5);
+  assert.equal(dateKey(day), '2026-12-17');
+  const deck = buildConfuseDeck(first, pointLinksVi, new Set(modeledAcupoints.map((point) => point.code)));
+  assert.ok(deck.length >= 1);
+  assert.notEqual(deck[0].target, deck[0].distractor);
+});
+
+test('point class filters cover five-shu, mu-shu, and eight meeting points', async () => {
+  const { getPointClassCodes } = await import('../src/data/point-classes-vi.js');
+  const wushu = getPointClassCodes('wushu');
+  const bahui = getPointClassCodes('bahui');
+  const mudu = getPointClassCodes('mudu');
+  assert.equal(wushu.size, 60);
+  assert.equal(bahui.size, 8);
+  assert.equal(getPointClassCodes('mu').size, 12);
+  assert.equal(getPointClassCodes('backShu').size, 12);
+  assert.ok(mudu.has('LU1') && mudu.has('BL13'));
+  assert.ok(bahui.has('GB39') && bahui.has('LU9'));
+  assert.ok(wushu.has('LI4') === false);
+  assert.ok(wushu.has('LI11') && wushu.has('LU11'));
+  for (const code of wushu) assert.ok(getAcupoint(code), code);
+});
+
 test('index.html exposes compact tactile & shichen controls without legacy prose walls', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   for (const requiredId of [

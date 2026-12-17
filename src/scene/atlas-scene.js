@@ -1,6 +1,6 @@
 /**
  * Reusable Three.js 3D human meridian & acupoint stage controller.
- * Shared by the standalone GuanXue web app and the <acupoint-3d-atlas> Web Component.
+ * Shared by the Kinh Lạc Việt app and the <acupoint-3d-atlas> Web Component.
  */
 import * as T from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
@@ -21,6 +21,8 @@ import {
   getCurrentShichenMeridian,
   getShichenByIndex,
 } from '../data/index.js';
+import { uiTermsVi as ui } from '../data/i18n.vi.js';
+import { viPointName, viLabel } from '../data/vi-terms.js';
 
 export const MATERIAL_MODES = ['jade', 'bronze', 'xray', 'ivory'];
 export const CAMERA_VIEWS = ['front', 'side', 'back', 'head', 'hand', 'foot'];
@@ -208,7 +210,7 @@ function attachSculpturalShader(mat, skinUniforms) {
          diffuseColor.a = mix(diffuseColor.a, clamp(0.18 + fresnel * 0.82, 0.18, 0.96), uXrayFade);`
       );
   };
-  mat.customProgramCacheKey = () => 'guanxue-sculptural-v2';
+  mat.customProgramCacheKey = () => 'kinhlac-sculptural-v1';
 }
 
 function resolveVerticalStack(items, minY, maxY) {
@@ -259,8 +261,11 @@ export function mountAcupointAtlas(container, options = {}) {
       channel: options.filter?.channel || '全部',
       query: options.filter?.query || '',
       favoritesSet: options.filter?.favoritesSet || null,
+      classCodes: options.filter?.classCodes || null,
     },
     comboCodes: new Set(),
+    studyConfuse: new Set(),
+    studyPair: new Set(),
     quizTargetCode: null,
     quizAnswered: false,
     tourTimer: null,
@@ -318,6 +323,7 @@ export function mountAcupointAtlas(container, options = {}) {
       if (state.filter.scope !== 'catalog' && !p.modeled) return false;
       if (state.filter.scope !== 'catalog' && state.filter.region !== '全部' && p.region !== state.filter.region) return false;
     }
+    if (state.filter.classCodes && !state.filter.classCodes.has(p.code)) return false;
     if (state.filter.channel !== '全部' && p.meridian !== state.filter.channel && p.channel !== state.filter.channel) return false;
     if (!state.filter.query) return true;
     return matchAcupointRank(p, normalizeSearchText(state.filter.query)) > 0;
@@ -548,18 +554,24 @@ export function mountAcupointAtlas(container, options = {}) {
       c.geometry?.dispose();
       c.material?.dispose();
     }
-    if (state.comboCodes.size === 0 || isQuizPending()) return;
+    if (isQuizPending()) return;
     const zVec = new T.Vector3(0, 0, 1);
-    for (const code of state.comboCodes) {
+    const rings = state.comboCodes.size
+      ? [...state.comboCodes].map((code) => [code, 0xf5cc7e])
+      : [
+          ...[...state.studyConfuse].map((code) => [code, 0xe67360]),
+          ...[...state.studyPair].map((code) => [code, 0xf5cc7e]),
+        ];
+    for (const [code, color] of rings) {
       const mark = markers.find((m) => m.p.code === code && (m.side === state.side || !m.p.bilateral));
       if (!mark) continue;
       const ring = new T.Mesh(
         new T.RingGeometry(0.088, 0.108, 36),
         new T.MeshBasicMaterial({
-          color: 0xf5cc7e,
+          color,
           side: T.DoubleSide,
           transparent: true,
-          opacity: 0.88,
+          opacity: 0.9,
           depthTest: false,
           blending: T.AdditiveBlending,
         })
@@ -578,9 +590,9 @@ export function mountAcupointAtlas(container, options = {}) {
 
     if (spec && overlays.pinLocPointEl) {
       const loc = locatingMethods[p.code];
-      overlays.pinLocPointEl.textContent = `${p.name} ${p.code}`;
-      if (overlays.pinLocPostureEl) overlays.pinLocPostureEl.textContent = loc ? loc.posture.split(' · ')[0] : p.region;
-      if (overlays.pinLocFormulaEl) overlays.pinLocFormulaEl.textContent = spec.formula;
+      overlays.pinLocPointEl.textContent = `${viPointName(p.code, p.name)} ${p.code}`;
+      if (overlays.pinLocPostureEl) overlays.pinLocPostureEl.textContent = loc ? viLabel(loc.posture.split(' · ')[0], 'Tư thế học tập') : viLabel(p.region, 'Vùng');
+      if (overlays.pinLocFormulaEl) overlays.pinLocFormulaEl.textContent = viLabel(spec.formula, `Thước · ${viPointName(p.code, p.name)}`);
       if (overlays.pinLocTipEl) overlays.pinLocTipEl.textContent = spec.shortTip;
     }
 
@@ -592,15 +604,15 @@ export function mountAcupointAtlas(container, options = {}) {
         if (item.code) {
           el.type = 'button';
           el.className = 'landmark-pill clickable';
-          el.textContent = `基准 · ${item.label} ↗`;
-          el.title = `点击跳转至基准穴位 ${item.code}`;
+          el.textContent = `${ui.landmark} · ${viLabel(item.label)} ↗`;
+          el.title = `${ui.landmarkJump} ${item.code}`;
           el.onclick = (ev) => {
             ev.stopPropagation();
             selectPoint(item.code, { focus: true });
           };
         } else {
           el.className = 'landmark-pill';
-          el.textContent = `基准 · ${item.label}`;
+          el.textContent = `${ui.landmark} · ${viLabel(item.label)}`;
         }
         el.hidden = true;
         overlays.guideLabelsEl.appendChild(el);
@@ -611,7 +623,7 @@ export function mountAcupointAtlas(container, options = {}) {
       if (rb) {
         const rbEl = document.createElement('span');
         rbEl.className = 'ruler-badge-pill';
-        rbEl.textContent = rb.text;
+        rbEl.textContent = viLabel(rb.text, 'Thước');
         rbEl.hidden = true;
         overlays.guideLabelsEl.appendChild(rbEl);
         rulerBadgeItem = { pos: rb.pos, el: rbEl };
@@ -730,7 +742,7 @@ export function mountAcupointAtlas(container, options = {}) {
       if (tip) {
         if (bodyHit) {
           tip.hidden = false;
-          tip.innerHTML = '<b>🎯 点击此处落针定位</b>';
+          tip.innerHTML = `<b>🎯 ${ui.quizDrop}</b>`;
           tip.style.left = `${e.clientX - r.left}px`;
           tip.style.top = `${e.clientY - r.top}px`;
         } else {
@@ -750,8 +762,8 @@ export function mountAcupointAtlas(container, options = {}) {
         const loc = locatingMethods[pt.code];
         tip.hidden = false;
         tip.innerHTML =
-          `<b>${pt.name}</b><small>${pt.code}</small> · ${pt.meridian}` +
-          (loc ? `<div class="hover-loc">取穴：${loc.posture}</div>` : '');
+          `<b>${viPointName(pt.code, pt.name)}</b><small>${pt.code}</small>` +
+          (loc ? `<div class="hover-loc">${ui.hoverLocate}: ${viLabel(loc.posture, 'Tư thế học tập')}</div>` : '');
         tip.style.left = `${e.clientX - r.left}px`;
         tip.style.top = `${e.clientY - r.top}px`;
       }
@@ -1079,7 +1091,7 @@ export function mountAcupointAtlas(container, options = {}) {
           label = document.createElement('button');
           label.className = 'pin-label' + (p.important ? ' key-label' : '');
           label.style.setProperty('--pin-color', baseColor);
-          label.innerHTML = `<span>${p.name}</span>${p.important ? `<small>${p.code}</small>` : ''}`;
+          label.innerHTML = `<span>${viPointName(p.code, p.name)}</span>${p.important ? `<small>${p.code}</small>` : ''}`;
           label.onclick = () => selectPoint(p.id, { focus: true });
           overlays.labelsEl.appendChild(label);
         }
@@ -1223,7 +1235,9 @@ export function mountAcupointAtlas(container, options = {}) {
         }
         m.glow.visible = true;
         const isSel = m.p.id === state.selectedId && (m.side === state.side || !m.p.bilateral);
-        const isCombo = state.comboCodes.has(m.p.code) && (m.side === state.side || !m.p.bilateral);
+        const isCombo =
+          (state.comboCodes.has(m.p.code) || state.studyPair.has(m.p.code) || state.studyConfuse.has(m.p.code)) &&
+          (m.side === state.side || !m.p.bilateral);
         const isSameMeridian = m.p.meridian === selectedPoint?.meridian;
         const isHov = m.p.id === hoveredId;
         if (isSel) selectedMarker = m;
@@ -1529,6 +1543,12 @@ export function mountAcupointAtlas(container, options = {}) {
     },
     setComboCodes(codes = []) {
       state.comboCodes = new Set(codes);
+      rebuildComboRings();
+      lastLabels = 0;
+    },
+    setStudyLinks(confuse = [], pair = []) {
+      state.studyConfuse = new Set(confuse);
+      state.studyPair = new Set(pair);
       rebuildComboRings();
       lastLabels = 0;
     },

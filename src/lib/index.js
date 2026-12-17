@@ -1,5 +1,5 @@
 /**
- * Public entry point for `guanxue-3d-acupoint-atlas`.
+ * Public entry point for Kinh Lạc Việt Visualize.
  * Combines pure acupoint/Renji data helpers, the reusable Three.js stage engine,
  * and the <acupoint-3d-atlas> Custom Element.
  */

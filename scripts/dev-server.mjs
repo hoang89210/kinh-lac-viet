@@ -1,5 +1,5 @@
 /**
- * Zero-dependency static development server for GuanXue 3D Acupoint Atlas.
+ * Zero-dependency static development server for Kinh Lạc Việt Visualize.
  * Usage: node scripts/dev-server.mjs [--port=4173] [--host=127.0.0.1]
  */
 import http from 'node:http';
@@ -95,5 +95,5 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 server.listen(port, host, () => {
-  console.log(`GuanXue 3D Acupoint Atlas running at http://${host}:${port}/`);
+  console.log(`Kinh Lạc Việt Visualize running at http://${host}:${port}/`);
 });

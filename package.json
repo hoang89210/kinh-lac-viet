@@ -1,7 +1,7 @@
 {
-  "name": "guanxue-3d-acupoint-atlas",
+  "name": "kinh-lac-viet-visualize",
   "version": "2.5.0",
-  "description": "GuanXue (观穴) — Installable Three.js 3D Oriental Acupoint & Meridian Web Component + structured 361-point & Renji locating JSON dataset. Zero external runtime dependencies.",
+  "description": "Kinh Lạc Việt Visualize — atlas 3D kinh lạc để học. Không dùng để chẩn đoán hay điều trị.",
   "type": "module",
   "main": "./src/lib/index.js",
   "module": "./src/lib/index.js",
@@ -45,11 +45,7 @@
     "check": "node scripts/check-integrity.mjs",
     "test": "node --test tests/*.test.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/aicuc/3d-acupoint-atlas.git"
-  },
-  "homepage": "https://xuewei.hicuc.com/",
+  "homepage": "./",
   "keywords": [
     "acupoint",
     "meridian",
@@ -63,7 +59,7 @@
     "visualization",
     "es-modules"
   ],
-  "author": "aicuc",
+  "author": "Kinh Lạc Việt",
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"

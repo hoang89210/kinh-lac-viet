@@ -27,7 +27,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf
 const modeledMap = Object.fromEntries(modeledAcupoints.map((p) => [p.code, p]));
 
 const payload = {
-  schema: 'https://xuewei.hicuc.com/schema/v1',
+  schema: 'kinh-lac-viet/schema/v1',
   name: pkg.name,
   version: pkg.version,
   disclaimer:

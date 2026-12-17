@@ -1,6 +1,6 @@
 {
-  "schema": "https://xuewei.hicuc.com/schema/v1",
-  "name": "guanxue-3d-acupoint-atlas",
+  "schema": "kinh-lac-viet/schema/v1",
+  "name": "kinh-lac-viet-visualize",
   "version": "2.5.0",
   "disclaimer": "Educational visualization reference only. Coordinates, lines, and locating notes do not constitute medical advice or clinical acupuncture guidance.",
   "counts": {

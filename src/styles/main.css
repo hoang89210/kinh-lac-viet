@@ -14,8 +14,8 @@
   --gold: #f5cc7e;
   --gold-dim: rgba(245, 204, 126, 0.15);
   --cinnabar: #e67360;
-  --serif: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --serif: "Segoe UI", "Noto Serif", Georgia, "Songti SC", serif;
+  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
@@ -107,6 +107,11 @@ header::after {
   flex-shrink: 0;
 }
 
+.seal, .imm-seal {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
 .seal {
   display: grid;
   place-items: center;
@@ -118,7 +123,7 @@ header::after {
     linear-gradient(145deg, rgba(110, 242, 222, 0.16), rgba(13, 28, 38, 0.9));
   color: var(--gold);
   border-radius: 10px;
-  font: 600 22px/1 var(--serif);
+  font: 700 13px/1 var(--sans);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 0 14px rgba(245, 204, 126, 0.14),
@@ -143,7 +148,7 @@ header::after {
 
 .brand strong {
   font: 600 22px/1.15 var(--serif);
-  letter-spacing: 5px;
+  letter-spacing: 0.04em;
   background: linear-gradient(115deg, #ffffff 12%, #d9f8f2 55%, #f5cc7e 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -372,7 +377,7 @@ header::after {
 }
 
 main {
-  height: calc(100dvh - 102px);
+  height: calc(100dvh - 118px);
   min-height: 0;
   display: grid;
   grid-template-columns: 296px minmax(400px, 1fr) 348px;
@@ -1123,7 +1128,7 @@ main {
 .pin-loc-card {
   position: absolute;
   z-index: 6;
-  width: 222px;
+  width: 260px;
   padding: 8px 9px;
   border-radius: 10px;
   background:
@@ -3164,16 +3169,30 @@ body.wide-stage main {
 
 /* ==================== FOOTER ==================== */
 footer {
-  height: 32px;
+  min-height: 40px;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding: 8px 22px;
   border-top: 1px solid var(--line);
   background: #050a0f;
-  font: 9.5px var(--mono);
-  letter-spacing: 0.9px;
-  color: #4f6c7c;
+  font: 11px/1.4 var(--sans);
+  letter-spacing: 0;
+  color: #8aa0ad;
+}
+
+.disclaimer-foot {
+  color: #e7b2a6;
+}
+
+.source-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 #error {
@@ -3523,6 +3542,110 @@ footer {
   }
 }
 
+.study-card {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(110, 242, 222, 0.22);
+  border-radius: 12px;
+  background: rgba(110, 242, 222, 0.06);
+}
+
+.study-card .prose-item {
+  margin-top: 8px;
+}
+
+.study-card .prose-item b {
+  display: block;
+  color: var(--gold);
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.study-card .prose-item p {
+  margin: 0;
+}
+
+.link-row,
+.pin-study-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.link-chip {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.link-chip.confuse {
+  border-color: rgba(230, 115, 96, 0.7);
+  color: #f3c2b8;
+}
+
+.link-chip.pair {
+  border-color: rgba(245, 204, 126, 0.7);
+  color: #f5cc7e;
+}
+
+.pin-study-links {
+  margin-top: 6px;
+}
+
+.pin-loc-card {
+  width: 248px;
+}
+
+.sheet-bar,
+.mobile-nav {
+  display: none;
+}
+
+.daily-lesson {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid rgba(245, 204, 126, 0.28);
+  border-radius: 10px;
+  background: rgba(245, 204, 126, 0.06);
+}
+
+.daily-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.daily-actions button,
+.daily-banner button {
+  min-height: 36px;
+  border: 1px solid rgba(245, 204, 126, 0.45);
+  border-radius: 8px;
+  background: rgba(245, 204, 126, 0.12);
+  color: var(--gold);
+  padding: 6px 10px;
+}
+
+.daily-banner {
+  position: absolute;
+  z-index: 7;
+  left: 12px;
+  bottom: 58px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(7, 16, 25, 0.92);
+  border: 1px solid rgba(245, 204, 126, 0.4);
+}
+
+body.confuse-pending #pinLocCard {
+  display: none !important;
+}
+
 @media (max-width: 900px) {
   body {
     height: auto;
@@ -3630,8 +3753,75 @@ footer {
   }
   .point-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .point-row,
+  .view-switch button,
+  .therapy-tab,
+  .zoom button,
+  .mobile-nav button,
+  .sheet-close {
+    min-height: 44px;
+  }
+  .sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 8px 12px 6px;
+    background: #0b1620;
+  }
+  .sheet-grip {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .sheet-close {
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+  }
+  .detail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 58px;
+    height: min(72dvh, 640px);
+    z-index: 30;
+    transform: translateY(110%);
+    transition: transform 0.24s ease;
+    border-radius: 16px 16px 0 0;
+    overflow: auto;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+  }
+  body.sheet-open .detail {
+    transform: translateY(0);
+  }
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: #071018;
+    border-top: 1px solid var(--line);
+  }
+  .mobile-nav button {
+    border: 0;
+    background: transparent;
+    color: #d5e7ee;
+    font-size: 13px;
+  }
+  body {
+    padding-bottom: 58px;
   }
 }
 
